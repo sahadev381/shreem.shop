@@ -579,7 +579,7 @@ function seedIfEmpty() {
   const ts = now();
   const uid = insert('users', {
     email: 'demo@shreem.local',
-    password_hash: hashPassword('demo1234'),
+    password_hash: hashPassword(process.env.DEMO_PASSWORD || 'demo1234'),
     name: 'Aarav Shrestha',
     phone: '9851012345',
     created_at: ts,
@@ -1142,6 +1142,20 @@ initSchema();
 seedIfEmpty();
 seedSaas();
 
+// Allow operators to rotate seeded demo/superadmin credentials via environment variables.
+function applyEnvCredentials() {
+  for (const [email, envKey] of [
+    ['demo@shreem.local', 'DEMO_PASSWORD'],
+    ['super@shreem.local', 'SUPERADMIN_PASSWORD']
+  ]) {
+    const pw = process.env[envKey];
+    if (pw && String(pw).length >= 8) {
+      run('UPDATE users SET password_hash = ? WHERE email = ?', hashPassword(pw), email);
+    }
+  }
+}
+applyEnvCredentials();
+
 function seedSaas() {
   const ts = now();
   const bs = toBS(ts).label;
@@ -1150,7 +1164,7 @@ function seedSaas() {
   if (!superUser) {
     const id = insert('users', {
       email: 'super@shreem.local',
-      password_hash: hashPassword('super1234'),
+      password_hash: hashPassword(process.env.SUPERADMIN_PASSWORD || 'super1234'),
       name: 'SHREEM Platform Owner',
       phone: '9800000001',
       created_at: ts,

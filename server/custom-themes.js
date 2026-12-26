@@ -10,7 +10,7 @@ const HEX = /^#[0-9a-fA-F]{3,8}$/;
 
 function sanitizeCss(input) {
   return String(input || '')
-    .slice(0, 24000)
+    .slice(0, 120000)
     .replace(/<\/\s*style/gi, '')
     .replace(/<script[\s\S]*?<\/\s*script>/gi, '')
     .replace(/@import\b[^;]*;?/gi, '')
@@ -23,7 +23,7 @@ function sanitizeCss(input) {
 
 function sanitizeHtml(input) {
   return String(input || '')
-    .slice(0, 12000)
+    .slice(0, 80000)
     .replace(/<script[\s\S]*?<\/\s*script>/gi, '')
     .replace(/<iframe[\s\S]*?<\/\s*iframe>/gi, '')
     .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')

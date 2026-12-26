@@ -33,10 +33,18 @@ const { registerCustomThemeRoutes } = require('./server/routes/custom-themes');
 const { hasFeature } = require('./server/saas-config');
 const { storefrontHtml } = require('./server/views');
 const { get, all } = require('./server/db');
+const { securityHeaders, rateLimit, registerHealthRoute, productionWarning } = require('./server/production');
 
 const app = express();
 app.set('trust proxy', true);
 app.disable('x-powered-by');
+app.use(securityHeaders);
+registerHealthRoute(app);
+
+const authLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 120, key: 'auth' });
+const otpLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 60, key: 'otp' });
+app.use(['/api/auth/login', '/api/auth/register', '/api/auth/google'], authLimiter);
+app.use(['/api/auth/otp/request', '/api/auth/otp/verify'], otpLimiter);
 
 app.use(express.json({ limit: '12mb' }));
 app.use(express.urlencoded({ extended: true, limit: '8mb' }));
@@ -127,20 +135,30 @@ app.use((err, req, res, next) => {
 
 const PORT = Number(process.env.PORT || 3000);
 if (require.main === module) {
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log('');
     console.log('  ╔══════════════════════════════════════════════════════╗');
     console.log('  ║        SHREEM — Full-Stack Commerce OS          ║');
     console.log('  ╚══════════════════════════════════════════════════════╝');
     console.log(`  Server running at:   http://localhost:${PORT}`);
+    console.log(`  Environment:         ${process.env.NODE_ENV || 'development'}`);
+    console.log(`  Health check:        http://localhost:${PORT}/api/health`);
     console.log(`  Merchant dashboard:  http://localhost:${PORT}/dashboard`);
-    console.log(`  Demo shop login:     demo@shreem.local  /  demo1234`);
-    console.log(`  SaaS Super Admin:    http://localhost:${PORT}/saas  (super@shreem.local / super1234)`);
+    console.log(`  Demo shop login:     demo@shreem.local  /  ${process.env.DEMO_PASSWORD ? '***' : 'demo1234'}`);
+    console.log(`  SaaS Super Admin:    http://localhost:${PORT}/saas  (super@shreem.local / ${process.env.SUPERADMIN_PASSWORD ? '***' : 'super1234'})`);
     console.log(`  Live demo store:     http://localhost:${PORT}/s/himalayan`);
     console.log(`  Counter POS:         http://localhost:${PORT}/pos`);
     console.log(`  Payment mode:        Sandbox + Live-ready adapters`);
     console.log('');
+    productionWarning();
   });
+  const shutdown = () => {
+    console.log('[SHREEM] Shutting down gracefully…');
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
 module.exports = { app, PORT };

@@ -29,7 +29,7 @@ const FONT_LINKS = '<link rel="preconnect" href="https://fonts.googleapis.com"><
 
 function baseHead(title, extraCss = '') {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>${FONT_LINKS}<link rel="stylesheet" href="/platform.css">${extraCss}</head>`;
+<title>${esc(title)}</title><script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>${FONT_LINKS}<link rel="stylesheet" href="/platform.css">${extraCss}</head>`;
 }
 
 function brandArtSvg(slugRaw) {

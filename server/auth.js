@@ -15,7 +15,11 @@ function parseCookies(header = '') {
 }
 
 function setSessionCookie(res, tokenVal, maxAgeSec = SESSION_DAYS * 86400) {
+  const req = res.req || {};
+  const proto = req.headers && req.headers['x-forwarded-proto'];
+  const secure = process.env.COOKIE_SECURE === 'true' || req.secure || proto === 'https';
   const parts = [`${COOKIE}=${tokenVal}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAgeSec}`];
+  if (secure) parts.push('Secure');
   res.setHeader('Set-Cookie', parts.join('; '));
 }
 
@@ -175,7 +179,8 @@ function registerAuthRoutes(router) {
       const cleanEmail = String(email || '').trim().toLowerCase();
       const u = get('SELECT * FROM users WHERE email = ?', cleanEmail);
       if (!u || !verifyPassword(password, u.password_hash)) {
-        return res.status(401).json({ error: 'Invalid email or password. Try demo@shreem.local / demo1234 or OTP login.' });
+        const hint = process.env.NODE_ENV === 'production' ? '' : ' Try demo@shreem.local / demo1234 or OTP login.';
+        return res.status(401).json({ error: 'Invalid email or password.' + hint });
       }
       if ((u.status || 'active') !== 'active') return res.status(403).json({ error: 'Your account has been suspended by platform admin. Contact support.' });
       run('UPDATE users SET last_login_at = ? WHERE id = ?', now(), u.id);

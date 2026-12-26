@@ -6,7 +6,8 @@
     "build": "node build.js",
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node server/test-e2e.js"
+    "test": "node server/test-e2e.js",
+    "backup": "node scripts/backup-db.js"
   },
   "dependencies": {
     "express": "^4.22.3",

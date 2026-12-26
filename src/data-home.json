@@ -1,0 +1,222 @@
+{
+ "merchants": [
+  {
+   "href": "https://merakinepal.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1778418093019_629c02b886f937be.webp&w=96&q=75&output=webp&we&default=1&n=-1",
+   "name": "Meraki",
+   "domain": "merakinepal.com"
+  },
+  {
+   "href": "https://blushingb.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1781627980176_7d2f142e63945b40.webp&w=96&q=75&output=webp&we&default=1&n=-1",
+   "name": "Blushing Beauty",
+   "domain": "blushingb.com"
+  },
+  {
+   "href": "https://ramoscheats.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2F1791738465914_3af573b3c55e2f08.jpg&w=96&q=75&output=webp&we&default=1",
+   "name": "RAMOS CHEATS",
+   "domain": "ramoscheats.com"
+  },
+  {
+   "href": "https://digitalnepalstore.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2Fshop_1769952205_941ac6ae01f3b37c.jpg&w=96&q=75&output=webp&we&default=1",
+   "name": "Digital Nepal 🇳🇵",
+   "domain": "digitalnepalstore.com"
+  },
+  {
+   "href": "https://smarangifts.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1791740960855_ef08fdc04fe732b1.webp&w=96&q=75&output=webp&we&default=1&n=-1",
+   "name": "Smaran Gifts",
+   "domain": "smarangifts.com"
+  },
+  {
+   "href": "https://mbonlineshopping.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1790873583899_c1d267a4ba531a1c.png&w=96&q=75&output=webp&we&default=1",
+   "name": "MB Online Shopping",
+   "domain": "mbonlineshopping.com"
+  },
+  {
+   "href": "https://joonkiree.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1783100647227_3efbb3f951334f74.png&w=96&q=75&output=webp&we&default=1",
+   "name": "Joonkiree",
+   "domain": "joonkiree.com"
+  },
+  {
+   "href": "https://iqvidhipublication.com.np",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1798168247022_bdd6d212c559ab67.png&w=96&q=75&output=webp&we&default=1",
+   "name": "IQ Vidhi Publication",
+   "domain": "iqvidhipublication.com.np"
+  },
+  {
+   "href": "https://chaudharywellness.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2F1794580816165_a869c61a0cfcdb91.jpg&w=96&q=75&output=webp&we&default=1",
+   "name": "Chaudhary Wellness And Mart",
+   "domain": "chaudharywellness.com"
+  },
+  {
+   "href": "https://sarjina.com.np",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2F1793014948264_c3f5aac16f2c17ca.jpg&w=96&q=75&output=webp&we&default=1",
+   "name": "Sarjina Collection",
+   "domain": "sarjina.com.np"
+  },
+  {
+   "href": "https://aesthetixnepal.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1785062096614_604c44b806cf0ae2.png&w=96&q=75&output=webp&we&default=1",
+   "name": "Aesthetix Cosmeceuticals - Dermatologist Recommended Product",
+   "domain": "aesthetixnepal.com"
+  },
+  {
+   "href": "https://ryukfuego.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2F1796418295552_52797ccd675a6a67.webp&w=96&q=75&output=webp&we&default=1&n=-1",
+   "name": "RYUK FUEGO",
+   "domain": "ryukfuego.com"
+  },
+  {
+   "href": "https://hamropasalnepal.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2Fshop_1768920854_40c2ba9e66529633.png&w=96&q=75&output=webp&we&default=1",
+   "name": "Hamro Pasal (NPL Cart)",
+   "domain": "hamropasalnepal.com"
+  },
+  {
+   "href": "https://crafttechnepal.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1775982698168_0c8a185ba80ef7d2.webp&w=96&q=75&output=webp&we&default=1&n=-1",
+   "name": "Craft Tech",
+   "domain": "crafttechnepal.com"
+  },
+  {
+   "href": "https://hgsgames.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1792162718200_61989aab86fa1a31.png&w=96&q=75&output=webp&we&default=1",
+   "name": "HGS GAMES",
+   "domain": "hgsgames.com"
+  },
+  {
+   "href": "https://urbancloshop.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2F1792691380036_9f9ba62ee71c167d.webp&w=96&q=75&output=webp&we&default=1&n=-1",
+   "name": "URBAN.CLO – Band Tees & Hoodies Nepal",
+   "domain": "urbancloshop.com"
+  },
+  {
+   "href": "https://ornamade.com.np",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2F1789542316111_726b5182db55095f.webp&w=96&q=75&output=webp&we&default=1&n=-1",
+   "name": "Ornamade",
+   "domain": "ornamade.com.np"
+  },
+  {
+   "href": "https://rubiyo.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1783262994266_cc31047e5002f395.png&w=96&q=75&output=webp&we&default=1",
+   "name": "Rubiyo",
+   "domain": "rubiyo.com"
+  },
+  {
+   "href": "https://shreemnepal.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2Fshop_1766553377_746c234cf6bc32cb.png&w=96&q=75&output=webp&we&default=1",
+   "name": "SHREEM Nepal",
+   "domain": "shreemnepal.com"
+  },
+  {
+   "href": "https://houseofagrasen.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1790147757084_c9dbb11d25d82824.png&w=96&q=75&output=webp&we&default=1",
+   "name": "House Of Agrasen",
+   "domain": "houseofagrasen.com"
+  },
+  {
+   "href": "https://yalachocolate.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2Fshop_1767781774_16a9fec5d0bc0cea.jpg&w=96&q=75&output=webp&we&default=1",
+   "name": "Yala Chocolates",
+   "domain": "yalachocolate.com"
+  },
+  {
+   "href": "https://merobagnepal.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2F1774784461396_975ec58410ca36fa.webp&w=96&q=75&output=webp&we&default=1&n=-1",
+   "name": "Mero Bag",
+   "domain": "merobagnepal.com"
+  },
+  {
+   "href": "https://minimalistnepal.com",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fmedia%2F1787288745173_12ea88f79094f34f.jpg&w=96&q=75&output=webp&we&default=1",
+   "name": "Minimalist Nepal",
+   "domain": "minimalistnepal.com"
+  },
+  {
+   "href": "https://brothersenterprises.com.np",
+   "img": "https://wsrv.nl/?url=https%3A%2F%2Fcdn.shreem.shop%2Fshops%2Fshop_1767294788_d52f0edcd990d027.png&w=96&q=75&output=webp&we&default=1",
+   "name": "Brothers Enterprises",
+   "domain": "brothersenterprises.com.np"
+  }
+ ],
+ "shots": [
+  {
+   "href": "https://pink-doko.shreem.shop/",
+   "img": "/images/made-with-shreem/catalog/pink-doko-shreem-shop.webp",
+   "name": "Pink Doko",
+   "domain": "pink-doko.shreem.shop"
+  },
+  {
+   "href": "https://freqtemple.com/",
+   "img": "/images/made-with-shreem/catalog/freqtemple-shreem-shop.webp",
+   "name": "FREQ Temple",
+   "domain": "freqtemple.com"
+  },
+  {
+   "href": "https://smarangifts.com/",
+   "img": "/images/made-with-shreem/catalog/smarangifts-com.webp",
+   "name": "Smaran Gifts",
+   "domain": "smarangifts.com"
+  },
+  {
+   "href": "https://mekko-nepal.shreem.shop/",
+   "img": "/images/made-with-shreem/catalog/mekko-nepal-shreem-shop.webp",
+   "name": "Mekko Nepal",
+   "domain": "mekko-nepal.shreem.shop"
+  },
+  {
+   "href": "https://terhathumdhakacollection.com.np/",
+   "img": "/images/made-with-shreem/catalog/terhathumdhakacollection-com-np.webp",
+   "name": "Sanvika & Sabi Tehrathum Dhaka Collection",
+   "domain": "terhathumdhakacollection.com.np"
+  },
+  {
+   "href": "https://tathagata.life/",
+   "img": "/images/made-with-shreem/catalog/tathagata-1-shreem-shop.webp",
+   "name": "tathagata",
+   "domain": "tathagata.life"
+  },
+  {
+   "href": "https://arrchie.com/",
+   "img": "/images/made-with-shreem/catalog/arrchie-com.webp",
+   "name": "Arrchie",
+   "domain": "arrchie.com"
+  },
+  {
+   "href": "https://sulav-apeksha.shreem.shop/",
+   "img": "/images/made-with-shreem/catalog/sulav-apeksha-shreem-shop.webp",
+   "name": "Apeksha Collection",
+   "domain": "sulav-apeksha.shreem.shop"
+  },
+  {
+   "href": "https://siam-glow-nepal.shreem.shop/",
+   "img": "/images/made-with-shreem/catalog/siam-glow-nepal-shreem-shop.webp",
+   "name": "Siam Glow Nepal",
+   "domain": "siam-glow-nepal.shreem.shop"
+  },
+  {
+   "href": "https://iraconfections.shreem.shop/",
+   "img": "/images/made-with-shreem/catalog/iraconfections-shreem-shop.webp",
+   "name": "Iraconfections",
+   "domain": "iraconfections.shreem.shop"
+  },
+  {
+   "href": "https://telos-design.shreem.shop/",
+   "img": "/images/made-with-shreem/catalog/telos-design-shreem-shop.webp",
+   "name": "Telos Design",
+   "domain": "telos-design.shreem.shop"
+  },
+  {
+   "href": "https://printnstick.shreem.shop/",
+   "img": "/images/made-with-shreem/catalog/printnstick-shreem-shop.webp",
+   "name": "PrintNStick",
+   "domain": "printnstick.shreem.shop"
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SaaS Platform HQ — SHREEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/platform.css">
+<style>
+  .saas-brand-badge { border: 1px solid var(--brass); color: var(--brass); padding: 2px 6px; border-radius: 3px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .13em; }
+  .saas-nav a.active { border-left-color: var(--accent) !important; }
+  .pill-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; font-size: 13px; user-select: none; }
+  .feature-toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 5px; margin-bottom: 7px; background: var(--surface); }
+  .feat-on { color: var(--sage); font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+  .feat-off { color: var(--ink-3); font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 7px; height: 170px; padding: 10px 4px 0; }
+  .chart-bars .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .chart-bars .bar { width: 100%; max-width: 34px; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 3px; transition: height .3s; }
+  .matrix-yes { color: var(--sage); font-weight: 700; }
+  .matrix-no { color: var(--rule-strong); }
+  .plan-card-edit { border: 1px solid var(--rule); border-radius: 6px; padding: 16px; background: var(--surface); }
+  .kv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--rule-soft); font-size: 13px; }
+  .tab-pill { border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer; font-weight: 500; font-size: 12.5px; color: var(--ink-3); background: none; border-top: 0; border-left: 0; border-right: 0; }
+  .tab-pill.active { border-bottom-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="dash-shell">
+  <aside class="dash-sidebar">
+    <div class="brand"><img src="/shreem-mark.svg" alt="" style="width:26px;height:26px"> SHREEM <span class="saas-brand-badge">PLATFORM HQ</span></div>
+    <div style="padding:10px 8px 2px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.12em;color:#777166;text-transform:uppercase">Multi-Tenant Control Plane</div>
+    <nav class="dash-nav saas-nav" id="saas-nav">
+      <div class="section-label">01 / Analytics</div>
+      <a href="#overview" data-tab="overview"><svg class="ico"><use href="/icons.svg#i-grid"/></svg>SaaS Overview</a>
+      <a href="#tenants" data-tab="tenants"><svg class="ico"><use href="/icons.svg#i-store"/></svg>Tenants / Shops <span class="nav-count" id="nav-tenants-count"></span></a>
+      <a href="#users" data-tab="users"><svg class="ico"><use href="/icons.svg#i-users"/></svg>Platform Users</a>
+
+      <div class="section-label">02 / Revenue & Plans</div>
+      <a href="#billing" data-tab="billing"><svg class="ico"><use href="/icons.svg#i-card"/></svg>Subscriptions & Invoices</a>
+      <a href="#plans" data-tab="plans"><svg class="ico"><use href="/icons.svg#i-box"/></svg>Plans & Feature Matrix</a>
+      <a href="#domains" data-tab="domains"><svg class="ico"><use href="/icons.svg#i-domain"/></svg>Custom Domains</a>
+
+      <div class="section-label">03 / Operations</div>
+      <a href="#announcements" data-tab="announcements"><svg class="ico"><use href="/icons.svg#i-broadcast"/></svg>Announcements</a>
+      <a href="#support" data-tab="support"><svg class="ico"><use href="/icons.svg#i-support"/></svg>Support Tickets <span class="nav-count" id="nav-tickets-count" style="display:none"></span></a>
+      <a href="#settings" data-tab="settings"><svg class="ico"><use href="/icons.svg#i-settings"/></svg>Platform Settings</a>
+      <a href="#audit" data-tab="audit"><svg class="ico"><use href="/icons.svg#i-audit"/></svg>Audit Logs</a>
+      <a href="#health" data-tab="health"><svg class="ico"><use href="/icons.svg#i-heart"/></svg>System Health</a>
+
+      <div class="section-label">04 / Other Panels</div>
+      <a href="/dashboard"><svg class="ico"><use href="/icons.svg#i-receipt"/></svg>Merchant Dashboard ↗</a>
+      <a href="/pos" target="_blank"><svg class="ico"><use href="/icons.svg#i-terminal"/></svg>Counter POS ↗</a>
+      <a href="/s/himalayan" target="_blank"><svg class="ico"><use href="/icons.svg#i-store"/></svg>Demo Storefront ↗</a>
+    </nav>
+    <div style="border-top:1px solid var(--night-rule);padding-top:12px;margin-top:10px">
+      <div class="small" style="color:#CFC9BC;padding:0 6px 8px" id="saas-user-label">Superadmin</div>
+      <button class="btn btn-sm" style="width:100%;background:var(--night-2);color:var(--canvas);border-color:var(--night-rule)" onclick="S.logout()">Sign out of SaaS HQ</button>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+    <header class="dash-topbar">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2 id="topbar-title" style="margin:0">SaaS Overview</h2>
+        <span class="stamp" style="border-color:var(--brass);color:var(--brass)" id="saas-bs-badge">B.S. —</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-sm btn-outline" onclick="S.openCreateTenant()">+ New Tenant</button>
+        <button class="btn btn-sm btn-outline" onclick="S.openCreateAnnouncement()">Broadcast</button>
+        <button class="btn btn-sm btn-primary" onclick="S.refreshCurrent()">Refresh</button>
+      </div>
+    </header>
+    <div id="view" class="dash-content"><div class="card">Loading SaaS control plane…</div></div>
+  </main>
+</div>
+
+<div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this)S.closeModal()"></div>
+<div id="modal" class="modal"></div>
+<div id="toast" class="toast"></div>
+
+<script src="/saas.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHREEM — Sign in / Create Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/platform.css">
+<link rel="icon" href="/shreem-mark.svg">
+</head>
+<body style="background:var(--surface)">
+<div class="auth-page">
+  <section class="auth-showcase">
+    <div style="position:relative;z-index:1">
+      <div style="display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:600;font-size:21px;color:var(--canvas)">
+        <img src="/shreem-mark.svg" alt="" style="width:30px;height:30px"> SHREEM
+      </div>
+      <div class="stamp" style="margin-top:26px;border-color:var(--brass);color:var(--brass)">NEPAL · EST. 2083 B.S.</div>
+      <h1 style="font-size:clamp(36px,4vw,50px);line-height:1.08;margin:20px 0 16px;font-weight:600">Your whole shop,<br>one considered system.</h1>
+      <p style="color:#B8B1A3;font-size:14.5px;max-width:430px;line-height:1.75">Orders, payments, couriers, POS and Udharo ledgers — plus what most platforms miss: COD Risk Shield, Live comment-to-order and a Roman-Nepali AI Copilot.</p>
+      <div class="grid-2" style="margin-top:30px;max-width:440px;gap:0;border-top:1px solid var(--night-rule);border-bottom:1px solid var(--night-rule)">
+        <div style="padding:18px 18px 18px 0;border-right:1px solid var(--night-rule)"><div class="num" style="font-family:var(--font-display);font-size:26px;color:var(--brass)">0%</div><div class="small" style="color:#9E978A">Commission, forever</div></div>
+        <div style="padding:18px 0 18px 18px"><div class="num" style="font-family:var(--font-display);font-size:26px;color:var(--brass)">08</div><div class="small" style="color:#9E978A">Signature toolkits</div></div>
+      </div>
+    </div>
+    <div class="mono" style="position:relative;z-index:1;font-size:10.5px;letter-spacing:.08em;color:#8F897C">eSewa · Khalti · FonePay · COD · Pathao · NCM · Upaya · B.S. Invoicing</div>
+  </section>
+
+  <section class="auth-form-side">
+    <div class="auth-box">
+      <a href="/" class="small muted mono" style="display:inline-block;margin-bottom:26px;letter-spacing:.06em;text-transform:uppercase;font-size:10.5px">← Back to Website</a>
+      <div class="eyebrow" style="margin-bottom:8px">Merchant Access</div>
+      <h2 id="auth-title" style="margin:0 0 6px;font-family:var(--font-display);font-size:32px;font-weight:600">Welcome back</h2>
+      <p id="auth-sub" class="muted small" style="margin:0 0 22px">Sign in to manage your store, POS and orders.</p>
+
+      <div id="oauth-banner" style="display:none" class="notice notice-info"></div>
+
+      <div class="tabs" style="margin-bottom:18px">
+        <button class="tab-btn active" id="tab-pw" onclick="AuthUI.setMode('pw')">Email & Password</button>
+        <button class="tab-btn" id="tab-otp" onclick="AuthUI.setMode('otp')">OTP Login</button>
+      </div>
+
+      <!-- Password panel -->
+      <div id="panel-pw" class="form-stack">
+        <div id="reg-fields" style="display:none" class="form-stack">
+          <div><label class="label">Your Full Name</label><input id="r-name" class="input" placeholder="e.g. Sita Sharma"></div>
+          <div><label class="label">Shop Name</label><input id="r-shop" class="input" placeholder="e.g. Kathmandu Tea House"></div>
+          <div><label class="label">Phone Number</label><input id="r-phone" class="input" placeholder="98XXXXXXXX"></div>
+        </div>
+        <div><label class="label">Email address</label><input id="pw-email" type="email" class="input" placeholder="you@yourshop.com" value=""></div>
+        <div><label class="label">Password</label><input id="pw-pass" type="password" class="input" placeholder="••••••••" onkeydown="if(event.key==='Enter')AuthUI.submitPassword()"></div>
+        <button class="btn btn-primary btn-lg" id="pw-btn" style="width:100%" onclick="AuthUI.submitPassword()">Sign in →</button>
+        <p class="small muted" style="text-align:center;margin:4px 0" id="switch-mode-text">New to SHREEM? <a href="#" onclick="AuthUI.toggleRegister();return false" id="switch-link">Create free store</a></p>
+      </div>
+
+      <!-- OTP panel -->
+      <div id="panel-otp" class="form-stack" style="display:none">
+        <div><label class="label">Email address</label><input id="otp-email" type="email" class="input" placeholder="you@yourshop.com"></div>
+        <button class="btn btn-outline" onclick="AuthUI.sendOtp(this)" type="button">Email me a verification code</button>
+        <div id="otp-code-wrap" style="display:none">
+          <div id="otp-dev-info" class="notice notice-ok"></div>
+          <label class="label">6-digit code</label>
+          <input id="otp-code" class="input" placeholder="Enter 6-digit code" maxlength="6" style="letter-spacing:8px;font-size:20px;text-align:center;font-weight:800">
+          <button class="btn btn-primary btn-lg" style="width:100%;margin-top:12px" onclick="AuthUI.verifyOtp(this)">Verify & Continue →</button>
+        </div>
+        <p class="small muted">New email? Logging in with OTP automatically creates your account and store.</p>
+      </div>
+
+      <div id="auth-msg" style="margin-top:12px"></div>
+
+      <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--ink-3);font-size:12px"><hr style="flex:1;border:0;border-top:1px solid var(--rule)"><span>or</span><hr style="flex:1;border:0;border-top:1px solid var(--rule)"></div>
+
+      <div class="form-stack">
+        <a href="/api/auth/google" class="btn btn-outline btn-lg" style="width:100%;background:var(--surface)">G &nbsp;Continue with Google</a>
+        <button class="btn btn-lg" style="width:100%;background:var(--accent-soft);color:var(--accent);border:1px solid #F1C9DA" onclick="AuthUI.demoLogin(this)">One-click Demo Merchant Login <span class="small mono">(demo@shreem.local)</span></button>
+        <button class="btn btn-lg" style="width:100%;background:var(--surface-2);color:var(--ink);border:1px solid var(--rule-strong)" onclick="AuthUI.superLogin(this)">One-click SaaS Super Admin Login <span class="small mono">(super@shreem.local)</span></button>
+      </div>
+      <p class="small muted" style="margin-top:18px;line-height:1.6">By continuing, you agree to our <a href="/terms-of-service">Terms</a> & <a href="/privacy-policy">Privacy Policy</a>. All OTP and sandbox payment records are stored in your local database.</p>
+    </div>
+  </section>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+const qs = new URLSearchParams(location.search);
+const AuthUI = {
+  mode: 'pw',
+  register: qs.get('register') === '1' || qs.get('next') === '/dashboard' && false,
+  next: qs.get('next') || '/dashboard',
+  init() {
+    if (this.register) this.showRegister(true);
+    if (qs.get('oauth')) {
+      const el = document.getElementById('oauth-banner');
+      el.style.display = 'block';
+      el.innerHTML = qs.get('oauth') === 'google_unconfigured'
+        ? '<b>Google OAuth not configured yet:</b> Add <code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> in <code>.env</code> and restart. Until then, use Email+Password, OTP or One-click Demo login — all fully working!'
+        : 'Google sign-in failed. Please try again or use password/OTP login.';
+    }
+    const prev = localStorage.getItem('zal_email');
+    if (prev) document.getElementById('pw-email').value = prev;
+  },
+  setMode(m) {
+    this.mode = m;
+    document.getElementById('tab-pw').classList.toggle('active', m === 'pw');
+    document.getElementById('tab-otp').classList.toggle('active', m === 'otp');
+    document.getElementById('panel-pw').style.display = m === 'pw' ? 'grid' : 'none';
+    document.getElementById('panel-otp').style.display = m === 'otp' ? 'grid' : 'none';
+  },
+  toggleRegister() { this.showRegister(!this.register); },
+  showRegister(val) {
+    this.register = val;
+    document.getElementById('reg-fields').style.display = val ? 'grid' : 'none';
+    document.getElementById('auth-title').textContent = val ? 'Create your free store' : 'Welcome back';
+    document.getElementById('auth-sub').textContent = val ? 'Launch in 2 minutes. Free forever plan, 0% commission.' : 'Sign in to manage your store, POS and orders.';
+    document.getElementById('pw-btn').textContent = val ? 'Create Store & Launch →' : 'Sign in →';
+    document.getElementById('switch-mode-text').innerHTML = val ? 'Already have an account? <a href="#" onclick="AuthUI.toggleRegister();return false">Sign in</a>' : 'New to SHREEM? <a href="#" onclick="AuthUI.toggleRegister();return false">Create free store</a>';
+  },
+  msg(text, ok = false) {
+    document.getElementById('auth-msg').innerHTML = `<div class="notice ${ok ? 'notice-ok' : 'notice-err'}">${text}</div>`;
+  },
+  async post(url, body) {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Request failed');
+    return d;
+  },
+  async submitPassword() {
+    const btn = document.getElementById('pw-btn');
+    const email = document.getElementById('pw-email').value.trim();
+    const password = document.getElementById('pw-pass').value;
+    btn.disabled = true;
+    try {
+      let d = null;
+      if (this.register) {
+        d = await this.post('/api/auth/register', { name: document.getElementById('r-name').value, shopName: document.getElementById('r-shop').value, phone: document.getElementById('r-phone').value, email, password });
+      } else {
+        d = await this.post('/api/auth/login', { email, password });
+      }
+      localStorage.setItem('zal_email', email);
+      const dest = qs.get('next') || (d.user && d.user.is_superadmin ? '/saas' : '/dashboard');
+      location.href = dest.startsWith('/') ? dest : '/dashboard';
+    } catch (e) { this.msg(e.message); btn.disabled = false; }
+  },
+  async sendOtp(btn) {
+    const email = document.getElementById('otp-email').value.trim();
+    btn.disabled = true;
+    try {
+      const d = await this.post('/api/auth/otp/request', { email });
+      document.getElementById('otp-code-wrap').style.display = 'block';
+      document.getElementById('otp-dev-info').innerHTML = `<b>${d.message}</b>` + (d.devCode ? `<div style="font-size:22px;font-weight:800;letter-spacing:4px;margin-top:6px">Code: ${d.devCode}</div>` : '');
+    } catch (e) { this.msg(e.message); }
+    btn.disabled = false;
+  },
+  async verifyOtp(btn) {
+    btn.disabled = true;
+    try {
+      await this.post('/api/auth/otp/verify', { email: document.getElementById('otp-email').value.trim(), code: document.getElementById('otp-code').value.trim() });
+      location.href = this.next.startsWith('/') ? this.next : '/dashboard';
+    } catch (e) { this.msg(e.message); btn.disabled = false; }
+  },
+  async demoLogin(btn) {
+    btn.disabled = true;
+    try {
+      await this.post('/api/auth/login', { email: 'demo@shreem.local', password: 'demo1234' });
+      location.href = '/dashboard';
+    } catch (e) { this.msg(e.message); btn.disabled = false; }
+  },
+  async superLogin(btn) {
+    btn.disabled = true;
+    try {
+      await this.post('/api/auth/login', { email: 'super@shreem.local', password: 'super1234' });
+      location.href = '/saas';
+    } catch (e) { this.msg(e.message); btn.disabled = false; }
+  }
+};
+AuthUI.init();
+</script>
+</body>
+</html>

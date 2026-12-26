@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter POS — SHREEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/platform.css">
+<style>
+  .pos-topbar { height: 64px; background: var(--night); border-bottom: 1px solid var(--night-rule); display: flex; align-items: center; justify-content: space-between; padding: 0 18px; gap: 12px; }
+  .pos-left { display: flex; flex-direction: column; background: var(--ink); overflow: hidden; }
+  .pos-cart-panel { background: var(--ink); border-left: 1px solid var(--night-rule); display: flex; flex-direction: column; height: calc(100vh - 64px); overflow-y: auto; color: var(--surface-2); }
+  .pos-pay-method { padding: 10px 8px; border-radius: 5px; border: 1px solid var(--night-rule); background: var(--night-2); color: #CFC9BC; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; text-align: center; }
+  .pos-pay-method:hover { border-color: var(--brass); }
+  .pos-pay-method.active { border-color: var(--accent); background: var(--accent); color: #FFFDF8; }
+  .pos-modal .card { background: var(--night-2); border-color: var(--night-rule); color: var(--canvas); }
+  .receipt-paper { background: #fff; color: #000; font-family: var(--font-mono); padding: 16px; width: 320px; margin: 0 auto; font-size: 12px; }
+  @media print {
+    body * { visibility: hidden !important; }
+    #receipt-print-area, #receipt-print-area * { visibility: visible !important; }
+    #receipt-print-area { position: absolute; left: 0; top: 0; width: 80mm !important; }
+  }
+</style>
+</head>
+<body class="pos-body">
+<header class="pos-topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <span style="background:var(--accent);color:#FFFDF8;padding:5px 10px;border:1px solid var(--accent);border-radius:3px;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.14em">POS</span>
+    <div><b id="pos-shop-name" style="color:var(--canvas);font-family:var(--font-display);font-size:17px">Store Terminal</b><div class="small" style="color:#9E978A">Unified stock with online store & live orders</div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <button id="net-badge" class="btn btn-sm" style="background:var(--sage);color:#FFFDF8;border-color:var(--sage)" onclick="Pos.syncOutbox()">● Online</button>
+    <button class="btn btn-sm btn-outline" id="shift-btn" style="background:var(--night-2);color:var(--canvas);border-color:var(--night-rule)" onclick="Pos.shiftsModal()">Shift Drawer</button>
+    <button class="btn btn-sm btn-outline" id="voice-btn" style="background:var(--night-2);color:var(--canvas);border-color:var(--night-rule)" onclick="Pos.toggleVoice()" title="Payment voice alert">Voice On</button>
+    <button class="btn btn-sm btn-outline" style="background:var(--night-2);color:var(--canvas);border-color:var(--night-rule)" onclick="Pos.cameraModal()">Scan Barcode</button>
+    <a class="btn btn-sm btn-primary" href="/dashboard">← Dashboard</a>
+  </div>
+</header>
+
+<div class="pos-layout">
+  <div class="pos-left">
+    <div style="padding:14px 16px 0;display:flex;gap:10px">
+      <input id="pos-search" class="input" placeholder="Search product / scan barcode + Enter (F3)…" style="font-size:15px;padding:11px 13px;background:var(--night-2);color:var(--canvas);border-color:var(--night-rule)" autocomplete="off">
+      <button class="btn btn-primary" onclick="Pos.search()">Search</button>
+    </div>
+    <div id="pos-cats" style="display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px"></div>
+    <div id="pos-products" class="pos-product-grid"></div>
+  </div>
+
+  <aside class="pos-cart-panel">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--night-rule)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-family:var(--font-display);font-size:19px;color:var(--canvas)">Current Sale</b>
+        <div><button class="btn btn-sm btn-outline" style="background:var(--night-2);color:#CFC9BC;border-color:var(--night-rule)" onclick="Pos.clearCart()">Clear (F4)</button></div>
+      </div>
+      <div class="form-row-2">
+        <input id="pos-cust-name" class="input" placeholder="Walk-in Customer" style="background:var(--night-2);color:var(--canvas);border-color:var(--night-rule)">
+        <input id="pos-cust-phone" class="input" placeholder="Phone (for Udharo)" style="background:var(--night-2);color:var(--canvas);border-color:var(--night-rule)" onblur="Pos.lookupCustomer()">
+      </div>
+      <div id="pos-cust-info" class="small" style="color:var(--brass);margin-top:6px"></div>
+    </div>
+
+    <div id="pos-cart-lines" style="padding:4px 16px;flex:1;min-height:100px"></div>
+
+    <div style="padding:12px 16px;border-top:1px solid var(--night-rule);background:var(--night-2)">
+      <label class="label" style="color:#9E978A">Payment Method</label>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px">
+        <button class="pos-pay-method active" data-pm="cash" onclick="Pos.setPm('cash')">Cash</button>
+        <button class="pos-pay-method" data-pm="esewa" onclick="Pos.setPm('esewa')">eSewa</button>
+        <button class="pos-pay-method" data-pm="khalti" onclick="Pos.setPm('khalti')">Khalti</button>
+        <button class="pos-pay-method" data-pm="qr" onclick="Pos.setPm('qr')">FonePay QR</button>
+        <button class="pos-pay-method" data-pm="udharo" onclick="Pos.setPm('udharo')">Udharo</button>
+        <button class="pos-pay-method" data-pm="cod" onclick="Pos.setPm('cod')">COD</button>
+      </div>
+
+      <div class="form-row-2">
+        <div><label class="label" style="color:#9E978A">Flat Discount (Rs)</label><input id="pos-discount" type="number" value="0" min="0" class="input" style="background:var(--ink);color:var(--canvas);border-color:var(--night-rule)" oninput="Pos.renderCart()"></div>
+        <div id="pos-tender-wrap"><label class="label" style="color:#9E978A">Cash Received</label><input id="pos-tender" type="number" placeholder="Exact" class="input" style="background:var(--ink);color:var(--canvas);border-color:var(--night-rule)" oninput="Pos.renderCart()"></div>
+      </div>
+
+      <div style="margin:12px 0 10px;font-size:13.5px;color:#CFC9BC">
+        <div style="display:flex;justify-content:space-between"><span>Subtotal</span><b id="pos-sub" class="mono">Rs 0</b></div>
+        <div style="display:flex;justify-content:space-between;margin-top:3px"><span>Discount</span><b id="pos-disc" class="mono" style="color:#9CC9A8">Rs 0</b></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-family:var(--font-display);font-size:24px;color:var(--canvas);padding-top:8px;border-top:1px solid var(--night-rule)"><span>Total</span><b id="pos-total" class="mono">Rs 0</b></div>
+        <div id="pos-change-line" style="display:none;justify-content:space-between;margin-top:4px;color:#9CC9A8;font-weight:700;font-size:14px"><span>Change to return</span><b id="pos-change" class="mono">Rs 0</b></div>
+      </div>
+
+      <button class="pos-btn-pay" id="pos-pay-btn" onclick="Pos.checkout()">Charge Now (F2) →</button>
+      <div class="small mono" style="color:#8F897C;text-align:center;margin-top:8px;font-size:10.5px;letter-spacing:.04em">F2 CHARGE · F3 SEARCH · F4 CLEAR · OFFLINE SALES AUTO-SYNC</div>
+    </div>
+  </aside>
+</div>
+
+<div id="pos-modal-backdrop" class="modal-backdrop" onclick="if(event.target===this)Pos.closeModal()"></div>
+<div id="pos-modal" class="modal pos-modal"></div>
+<div id="toast" class="toast"></div>
+<video id="scan-video" style="display:none"></video>
+
+<script src="/pos.js"></script>
+</body>
+</html>

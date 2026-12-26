@@ -1,0 +1,16 @@
+{
+  "name": "shreem-shop",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node server/test-e2e.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "nepali-date-converter": "^3.4.2",
+    "qrcode": "^1.5.4"
+  }
+}

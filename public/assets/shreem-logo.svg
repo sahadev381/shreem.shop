@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 56" width="224" height="56" role="img" aria-label="SHREEM — shreem.shop">
+  <defs>
+    <linearGradient id="petal-center" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7B8D2"/>
+      <stop offset="1" stop-color="#D65C91"/>
+    </linearGradient>
+    <linearGradient id="petal-side" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4A8C8"/>
+      <stop offset="1" stop-color="#C94F7C"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4,4) scale(.75)" stroke="#A83C63" stroke-width="1.1" stroke-linejoin="round">
+    <path d="M32 49C20 49 10 43 6 34c9-1 17 3 22 10" fill="#F2BCD2"/>
+    <path d="M32 49c12 0 22-6 26-15-9-1-17 3-22 10" fill="#F2BCD2"/>
+    <path d="M32 48C18 43 11 32 11 20c10 2 17 10 19 23" fill="url(#petal-side)"/>
+    <path d="M32 48c14-5 21-16 21-28-10 2-17 10-19 23" fill="url(#petal-side)"/>
+    <path d="M32 48C23 38 21 25 24 13c6 5 9 15 8 30" fill="#F7B8D2"/>
+    <path d="M32 48c9-10 11-23 8-35-6 5-9 15-8 30" fill="#F7B8D2"/>
+    <path d="M32 47C25 36 25 21 32 8c7 13 7 28 0 39z" fill="url(#petal-center)"/>
+  </g>
+  <path d="M24 44h36" fill="none" stroke="#B99962" stroke-width="1.4" stroke-linecap="round"/>
+  <text x="68" y="33" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-weight="700" letter-spacing="4" fill="#1C1B18">SHREEM</text>
+  <text x="69" y="46" font-family="ui-monospace, 'SFMono-Regular', monospace" font-size="8.5" letter-spacing="2.4" fill="#838075">SHREEM.SHOP</text>
+</svg>

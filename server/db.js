@@ -520,6 +520,20 @@ function initSchema() {
   ensureColumn('shops', 'trial_ends_at', 'TEXT');
   ensureColumn('shops', 'subscription_discount_pct', 'REAL NOT NULL DEFAULT 0');
   ensureColumn('shops', 'internal_note', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('shops', 'template_id', "TEXT NOT NULL DEFAULT 'lotus'");
+
+  sqlite.exec(`
+  CREATE TABLE IF NOT EXISTS shop_templates (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ shop_id INTEGER NOT NULL,
+ template_id TEXT NOT NULL,
+ source TEXT NOT NULL DEFAULT 'free',
+ amount REAL NOT NULL DEFAULT 0,
+ invoice_number TEXT NOT NULL DEFAULT '',
+ created_at TEXT NOT NULL,
+ UNIQUE(shop_id, template_id)
+ );
+ `);
 }
 
 function slugify(s) {
@@ -550,7 +564,8 @@ function seedIfEmpty() {
     slug: 'himalayan',
     tagline: 'Handcrafted in Nepal, delivered to your doorstep',
     description: 'Authentic Nepali lifestyle, handicraft and organic products — handmade by local artisans across Nepal.',
-    theme_id: 'terra',
+    theme_id: 'lotus',
+    template_id: 'lotus',
     primary_color: '#C94F7C',
     secondary_color: '#1D1C19',
     pan_number: '609845231',

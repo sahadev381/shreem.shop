@@ -205,6 +205,12 @@ function registerCoreRoutes(app) {
       'affiliate_rate',
     ];
     for (const k of numericFields) if (b[k] !== undefined) patch[k] = b[k] === '' ? 0 : Number(b[k]);
+    if (b.theme_id !== undefined && b.theme_id !== req.shop.theme_id) {
+      const tpl = require('../templates').getTemplate(b.theme_id);
+      if (tpl && !req.user.is_superadmin && !require('../templates').isEntitled(req.shop, tpl)) {
+        return res.status(402).json({ error: 'Premium theme requires a Growth/Enterprise plan or a 1-year license. Apply it from the Theme Store.', code: 'THEME_UPGRADE_REQUIRED' });
+      }
+    }
     if (b.sections !== undefined) patch.sections_json = JSON.stringify(b.sections);
     update('shops', 'id = ?', [req.shop.id], patch);
     const s = get('SELECT * FROM shops WHERE id = ?', req.shop.id);

@@ -36,8 +36,8 @@ async function req(method, url, { body, headers = {}, cookieVal = cookie, redire
   return res;
 }
 
-async function reqJson(method, url, body, cookieVal = cookie) {
-  const r = await req(method, url, { body, cookieVal });
+async function reqJson(method, url, body, cookieVal = cookie, headers = {}) {
+  const r = await req(method, url, { body, cookieVal, headers });
   const data = await r.json().catch(() => ({}));
   return { status: r.status, data, setCookie: r.headers.get('set-cookie') };
 }
@@ -391,6 +391,56 @@ async function run() {
   const health = await reqJson('GET', '/api/saas/health', undefined, saCookie);
   const audit = await reqJson('GET', '/api/saas/audit', undefined, saCookie);
   ok('SaaS system health & audit log endpoints return real telemetry', health.status === 200 && health.data.server.node.startsWith('v') && audit.data.logs.some(l => l.action === 'tenant.create'));
+
+  // ── Theme Store (8 real layouts, live preview, one-click apply, licensing) ──
+  const tplList = await reqJson('GET', '/api/templates', undefined, '');
+  ok('Theme Store API returns 8 distinct storefront layouts (4 free, 4 premium)',
+    tplList.status === 200 && tplList.data.templates.length === 8 &&
+    tplList.data.templates.filter(t => t.tier === 'free').length === 4 &&
+    new Set(tplList.data.templates.map(t => t.hero + ':' + t.grid)).size >= 7);
+
+  const tplPage = await req('GET', '/templates');
+  const tplHtml = await tplPage.text();
+  ok('Public /templates gallery renders all 8 themes with SHREEM branding',
+    tplPage.status === 200 && ['Lotus Editorial', 'Nocturne', 'Atelier Lookbook', 'Velocity', 'Marigold Bazaar'].every(n => tplHtml.includes(n)) && !/zalient/i.test(tplHtml));
+
+  const prev = await req('GET', '/templates/nocturne/preview');
+  const prevHtml = await prev.text();
+  ok('Live preview renders a working storefront with the selected layout',
+    prev.status === 200 && prevHtml.includes('data-tpl="nocturne"') && prevHtml.includes('/storefront.js') && prevHtml.includes('LIVE PREVIEW'));
+
+  await reqJson('PUT', `/api/saas/shops/${freeShopId}`, { plan: 'free' }, saCookie);
+  const tenantLogin = await reqJson('POST', '/api/auth/login', { email: 'tenant-free@test.com', password: pwReset.data.tempPassword }, '');
+  const tenantCookie = tenantLogin.setCookie ? 'shreem_sid=' + tenantLogin.setCookie.match(/shreem_sid=([^;]+)/)[1] + ';' : '';
+  const freeShopHeaders = { 'X-Shop-Id': String(freeShopId) };
+  const blockedPremium = await reqJson('POST', '/api/templates/nocturne/apply', {}, tenantCookie, freeShopHeaders);
+  ok('Premium theme is gated on Free plan (402 THEME_UPGRADE_REQUIRED)',
+    blockedPremium.status === 402 && blockedPremium.data.code === 'THEME_UPGRADE_REQUIRED');
+
+  const bypass = await reqJson('PUT', '/api/shop/current', { theme_id: 'nocturne' }, tenantCookie, freeShopHeaders);
+  ok('Direct shop settings cannot bypass premium theme licensing', bypass.status === 402);
+
+  const boughtPremium = await reqJson('POST', '/api/templates/nocturne/apply', { purchase: true }, tenantCookie, freeShopHeaders);
+  ok('1-year premium theme license grants access & applies layout',
+    boughtPremium.status === 200 && boughtPremium.data.invoiceNumber && boughtPremium.data.template.id === 'nocturne' &&
+    get('SELECT theme_id FROM shops WHERE id = ?', freeShopId).theme_id === 'nocturne');
+
+  const freeApply = await reqJson('POST', '/api/templates/verdant/apply', {}, tenantCookie, freeShopHeaders);
+  const freeStore = await req('GET', `/s/${freeApply.data.shop.slug || 'test-tenant-free'}`);
+  const freeStoreHtml = await freeStore.text();
+  ok('Free theme applies in one click and changes live storefront layout',
+    freeApply.status === 200 && freeStoreHtml.includes('data-tpl="verdant"'));
+
+  const saTpl = await reqJson('PUT', '/api/saas/templates/kiddo', { price: 6000, tier: 'premium' }, saCookie);
+  const afterTpl = await reqJson('GET', '/api/templates', undefined, '');
+  ok('SaaS HQ controls theme pricing & tier',
+    saTpl.status === 200 && afterTpl.data.templates.find(t => t.id === 'kiddo').price === 6000);
+
+  await reqJson('PUT', '/api/saas/templates/paper', { enabled: false }, saCookie);
+  const hiddenTpl = await req('GET', '/templates/paper/preview');
+  ok('SaaS HQ can hide a theme from the public gallery (404 preview)',
+    hiddenTpl.status === 404 && !(await reqJson('GET', '/api/templates', undefined, '')).data.templates.some(t => t.id === 'paper'));
+  await reqJson('PUT', '/api/saas/templates/paper', { enabled: true }, saCookie);
 
   console.log(`\n═══════════════════════════════════════════════════════`);
   console.log(`  E2E RESULT:  ${passed} passed  |  ${failed} failed`);

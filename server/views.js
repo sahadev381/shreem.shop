@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { toBS, toDevanagari, DISTRICTS } = require('./lib/nepali');
+const { getTemplate } = require('./templates');
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,7 +36,7 @@ function brandArtSvg(slugRaw) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="460" viewBox="0 0 300 230"><rect width="300" height="230" fill="${bg}"/><rect x="12" y="12" width="276" height="206" fill="none" stroke="#C6BEAD" stroke-width="1"/><circle cx="150" cy="200" r="85" fill="#FFFDF8" opacity=".55"/>${art}<text x="150" y="213" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#1C1B18">${esc(words.slice(0, 24))}</text><text x="150" y="224" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7.5" letter-spacing="2" fill="#838075">MADE IN NEPAL</text></svg>`;
 }
 
-function storefrontHtml(shop, products, categories) {
+function storefrontHtml(shop, products, categories, opts = {}) {
   const cfg = {
     shop: {
       id: shop.id, name: shop.name, slug: shop.slug, tagline: shop.tagline, description: shop.description,
@@ -47,17 +48,22 @@ function storefrontHtml(shop, products, categories) {
     },
     products, categories, defaultLang: shop.default_lang || 'en'
   };
+  const tpl = opts.template || getTemplate(shop.theme_id || shop.template_id || 'lotus') || getTemplate('lotus');
+  const heroVariant = tpl.hero || 'editorial';
+  const gridVariant = tpl.grid || 'standard';
   const heroOn = shop.sections.hero !== false;
   const trustOn = shop.sections.trustBadges !== false;
   const aboutOn = shop.sections.about !== false;
   const testOn = shop.sections.testimonials !== false;
 
   const customFont = shop.font_family && shop.font_family !== 'Geist' ? `'${esc(shop.font_family)}',` : '';
+  const showHeroArt = ['editorial', 'split', 'playful', 'dark', 'lookbook'].includes(heroVariant);
   return `${baseHead(shop.name + ' — Online Store', `<style>
-    :root{--brand:${esc(shop.primary_color || '#C94F7C')};--brand2:${esc(shop.secondary_color || '#1D1C19')}}
+    :root{--brand:${esc(shop.primary_color || tpl.colors.primary)};--brand2:${esc(shop.secondary_color || tpl.colors.secondary)}}
     body{font-family:${customFont}var(--font-body)}
   </style>`)}
-<body class="sf-body">
+<body class="sf-body" data-tpl="${esc(tpl.id)}" data-hero="${esc(heroVariant)}" data-grid="${esc(gridVariant)}">
+${opts.previewBar || ''}
 <div id="sf-announce" class="sf-announce">${esc(shop.announcement || '')}</div>
 <header class="sf-header">
   <a class="sf-logo" href="/s/${esc(shop.slug)}">
@@ -73,20 +79,20 @@ function storefrontHtml(shop, products, categories) {
 </header>
 
 <main id="sf-main">
-  ${heroOn ? `<section class="sf-hero" style="background:var(--surface);border-bottom:1px solid var(--rule)">
+  ${heroOn ? `<section class="sf-hero">
     <div class="sf-hero-inner">
       <div>
         <span class="stamp">MADE IN NEPAL · ${esc((shop.district || 'NEPAL').toUpperCase())}</span>
         <h1 data-i18n-hero="title">${esc(shop.tagline || shop.name)}</h1>
         <p data-i18n-hero="desc">${esc(shop.description || '')}</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:26px">
+        <div class="sf-hero-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:26px">
           <button class="btn btn-primary btn-lg" style="background:var(--brand);border-color:var(--brand)" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" data-i18n="shopNow">Shop the Collection →</button>
           <button class="btn btn-outline btn-lg" onclick="SfApp.shareStore()" data-i18n="shareStore">Share Store</button>
         </div>
       </div>
-      ${shop.banner_url ? `<img class="sf-hero-img" src="${esc(shop.banner_url)}" alt="Banner">` : `<div class="sf-hero-art" style="background:var(--surface-2);border:1px solid var(--rule)">
+      ${showHeroArt ? (shop.banner_url ? `<img class="sf-hero-img" src="${esc(shop.banner_url)}" alt="Banner">` : `<div class="sf-hero-art" style="background:var(--surface-2);border:1px solid var(--rule)">
         <div class="sf-hero-card" style="background:var(--surface)"><div class="eyebrow">NATIONWIDE DISPATCH</div><div style="font-family:var(--font-display);font-size:36px;font-weight:600;margin-top:8px;line-height:1.1">77 Districts</div><div class="mono" style="font-size:11px;color:var(--ink-3);letter-spacing:.06em;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)">eSEWA · KHALTI · FONEPAY · COD</div></div>
-      </div>`}
+      </div>`) : ''}
     </div>
   </section>` : ''}
 
@@ -278,4 +284,160 @@ function shippingLabelHtml(shop, order) {
 </body></html>`;
 }
 
-module.exports = { esc, jsonForScript, baseHead, brandArtSvg, storefrontHtml, invoicePageHtml, shippingLabelHtml };
+function miniPreview(t) {
+  const s = t.swatch;
+  const dark = ['nocturne', 'velocity'].includes(t.id);
+  const display = t.font === 'Fraunces' || t.font === 'Georgia' ? 'var(--font-display)' : 'var(--font-body)';
+  const btnColor = dark ? '#141413' : '#FFFDF8';
+  return `<div class="ts-mini" data-hero="${esc(t.hero)}" data-grid="${esc(t.grid)}" style="background:${s.canvas};color:${s.ink}">
+    <div class="ts-mini-top" style="border-color:${s.rule};color:${s.ink}">
+      <b style="letter-spacing:.14em">${esc(t.name.split(' ')[0].toUpperCase())}</b><span style="margin-left:auto">SEARCH · CART</span>
+    </div>
+    <div class="ts-mini-body">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:7px;letter-spacing:.14em;color:${s.accent}">MADE IN NEPAL</div>
+        <h3 style="font-family:${display};font-weight:${t.hero === 'dark' ? 700 : 500}">${esc(t.tagline.split(',')[0])}</h3>
+        <div style="display:inline-block;margin-top:8px;padding:5px 9px;background:${s.accent};color:${btnColor};font-family:var(--font-mono);font-size:7px;letter-spacing:.06em">SHOP NOW →</div>
+      </div>
+      <div class="ts-mini-tiles">${[1, 2, 3, 4].map(i => `<div class="ts-mini-tile" style="border-color:${s.rule};color:${s.ink};background:${s.surface};flex-direction:column;align-items:stretch;justify-content:flex-end;gap:3px"><svg width="100%" height="28" viewBox="0 0 40 28" style="opacity:.55"><rect x="11" y="5" width="18" height="20" fill="${s.accent}" opacity="${i % 2 ? '.85' : '.35'}"/><circle cx="20" cy="10" r="4" fill="${s.accent}"/></svg><span style="opacity:.65">Rs ${(i * 1250).toLocaleString()}</span></div>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function templatesGalleryHtml(templates, activeTemplateId = '') {
+  const cats = [...new Set(templates.map(t => t.category))];
+  return `${baseHead('Theme Store — SHREEM', `<style>body{margin:0}</style>`)}
+<body class="ts-page">
+<div class="ts-nav">
+  <a class="brand" href="/" style="display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-size:17px;font-weight:600;color:var(--canvas)"><img src="/shreem-mark.svg" alt="" style="width:26px;height:26px"> SHREEM <span style="font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;color:var(--brass);border:1px solid var(--brass);padding:2px 6px;border-radius:3px">THEME STORE</span></a>
+  <div style="display:flex;gap:14px;align-items:center;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase">
+    <a href="/">Marketing ↗</a><a href="/dashboard">My Dashboard ↗</a><a href="/s/himalayan">Demo Store ↗</a>
+  </div>
+</div>
+
+<section class="ts-hero">
+  <span class="stamp">SHREEM.SHOP · STOREFRONT THEMES</span>
+  <h1>A storefront that looks like your shop,<br>not a template.</h1>
+  <p>Every theme is a complete, working storefront — not a design file. Preview any layout live with real products, then launch it in one click. Change colours, sections and copy any time without touching code.</p>
+</section>
+
+<div class="ts-includes">
+  <div><b>00 / Commission</b>Keep every rupee of every sale, forever.</div>
+  <div><b>01 / Nepal Stack</b>eSewa, Khalti, FonePay, COD + Pathao, NCM, Upaya.</div>
+  <div><b>02 / Built In</b>B.S. VAT invoices, wholesale mode, 77-district delivery &amp; offline POS.</div>
+</div>
+
+<div class="ts-filters">
+  <div class="ts-filter-group" id="ts-tier-filters">
+    <button class="ts-filter active" data-tier="all">All themes</button>
+    <button class="ts-filter" data-tier="free">Free</button>
+    <button class="ts-filter" data-tier="premium">Premium</button>
+  </div>
+  <div class="ts-filter-group" id="ts-cat-filters">
+    <button class="ts-filter active" data-cat="all">All styles</button>
+    ${cats.map(c => `<button class="ts-filter" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
+  </div>
+</div>
+
+<div class="ts-grid" id="ts-grid">
+  ${templates.map(t => `<article class="ts-card" data-tier="${esc(t.tier)}" data-cat="${esc(t.category)}">
+    ${miniPreview(t)}
+    <div class="ts-card-body">
+      <div class="ts-card-head">
+        <div>
+          <span class="stamp" style="border-color:${t.tier === 'premium' ? 'var(--brass)' : 'var(--rule-strong)'};color:${t.tier === 'premium' ? 'var(--brass)' : 'var(--ink-3)'}">${esc(t.badge || (t.tier === 'free' ? 'FREE FOREVER' : 'PREMIUM'))}</span>
+          <h2>${esc(t.name)} ${activeTemplateId === t.id ? '<span class="stamp" style="border-color:var(--sage);color:var(--sage);vertical-align:middle">ACTIVE</span>' : ''}</h2>
+          <div class="mono" style="font-size:10px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase">${esc(t.category)} · Best for ${esc(t.bestFor)}</div>
+        </div>
+        <div class="ts-price">${t.tier === 'premium' ? `Rs ${Number(t.price).toLocaleString()}/yr` : 'Free'}${t.compareAt ? `<s>Rs ${Number(t.compareAt).toLocaleString()}</s>` : ''}</div>
+      </div>
+      <p class="ts-card-desc">${esc(t.tagline)} ${esc(t.description)}</p>
+      <div class="ts-features">${t.features.map(f => `<span>${esc(f)}</span>`).join('')}</div>
+      <div class="ts-actions">
+        <a class="btn btn-primary btn-sm" href="/templates/${esc(t.id)}?intent=start">Start with this design →</a>
+        <a class="btn btn-outline btn-sm" href="/templates/${esc(t.id)}/preview" target="_blank">Live Preview ↗</a>
+      </div>
+    </div>
+  </article>`).join('')}
+</div>
+
+<footer class="sf-footer" style="padding:26px 0;text-align:center;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em">
+  <a href="/" style="color:var(--brass);text-decoration:none">SHREEM.SHOP</a> · Storefront Theme Store · Made in Nepal
+</footer>
+<script>
+(function(){
+  let tier='all', cat='all';
+  function apply(){
+    document.querySelectorAll('#ts-grid .ts-card').forEach(c=>{
+      c.style.display=(tier==='all'||c.dataset.tier===tier)&&(cat==='all'||c.dataset.cat===cat)?'':'none';
+    });
+  }
+  document.querySelectorAll('#ts-tier-filters .ts-filter').forEach(b=>b.onclick=()=>{
+    tier=b.dataset.tier; document.querySelectorAll('#ts-tier-filters .ts-filter').forEach(x=>x.classList.toggle('active',x===b)); apply();
+  });
+  document.querySelectorAll('#ts-cat-filters .ts-filter').forEach(b=>b.onclick=()=>{
+    cat=b.dataset.cat; document.querySelectorAll('#ts-cat-filters .ts-filter').forEach(x=>x.classList.toggle('active',x===b)); apply();
+  });
+})();
+</script>
+</body></html>`;
+}
+
+function templateDetailHtml(t, { entitled, active, user, shop, license }) {
+  return `${baseHead(t.name + ' — SHREEM Theme', `<style>body{margin:0}</style>`)}
+<body class="ts-page">
+${templatePreviewBarHtml(t)}
+<div style="max-width:1240px;margin:0 auto;padding:34px 24px 70px">
+  <a href="/templates" class="mono small muted" style="text-decoration:none">← ALL THEMES</a>
+  <div style="display:grid;grid-template-columns:1.25fr .75fr;gap:32px;margin-top:18px;align-items:start">
+    <div>
+      <span class="stamp">${esc(t.badge || (t.tier === 'free' ? 'FREE FOREVER' : 'PREMIUM'))}</span>
+      <h1 style="font-family:var(--font-display);font-size:clamp(32px,4vw,50px);letter-spacing:-.03em;margin:12px 0 8px">${esc(t.name)}</h1>
+      <p style="color:var(--ink-2);font-size:15px;line-height:1.7;max-width:660px">${esc(t.description)}</p>
+      <div class="ts-card" style="margin-top:24px">${miniPreview(t)}</div>
+    </div>
+    <div class="card form-stack">
+      <div><div class="eyebrow">THEME LICENSE</div><div style="font-family:var(--font-display);font-size:28px;margin-top:6px">${t.tier === 'premium' ? `Rs ${Number(t.price).toLocaleString()}<span style="font-size:13px;font-family:var(--font-mono);color:var(--ink-3)"> / year</span>` : 'Free forever'}</div>${t.compareAt ? `<div class="small muted">Regular Rs ${Number(t.compareAt).toLocaleString()} · Launch offer applied</div>` : ''}</div>
+      <div class="ts-features">${t.features.map(f => `<span>${esc(f)}</span>`).join('')}</div>
+      <div class="kv-row"><span>Layout</span><b>${esc(t.hero)} / ${esc(t.grid)}</b></div>
+      <div class="kv-row"><span>Type</span><b>${esc(t.font)}</b></div>
+      <div class="kv-row"><span>Best for</span><b>${esc(t.bestFor)}</b></div>
+      ${active ? `<div class="notice notice-ok small">This theme is currently live on your store.</div>` : ''}
+      ${!user ? `<a class="btn btn-primary btn-lg" href="/login?next=${encodeURIComponent('/templates/' + t.id + '?intent=start')}">Log in to use this theme →</a>` :
+        entitled ? `<button class="btn btn-primary btn-lg" onclick="TplDetail.apply()">${active ? 'Re-apply Theme' : 'Apply to My Store →'}</button>` :
+        `<div class="notice small">Premium themes are included in Growth &amp; Enterprise plans, or buy a 1-year license for this theme.</div>
+         <button class="btn btn-primary" onclick="TplDetail.buy()">Buy 1-Year License · Rs ${Number(t.price).toLocaleString()}</button>
+         <a class="btn btn-outline" href="/dashboard#billing">View Plans ↗</a>`}
+      <a class="btn btn-outline" href="/templates/${esc(t.id)}/preview" target="_blank">Open Full Live Preview ↗</a>
+      <div id="tpl-msg" class="small"></div>
+    </div>
+  </div>
+</div>
+<script id="tpl-data" type="application/json">${jsonForScript({ id: t.id, price: t.price, entitled, active })}</script>
+<script>
+const TplDetail = {
+  data: JSON.parse(document.getElementById('tpl-data').textContent),
+  async call(url, body){
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error||'Request failed');
+    return d;
+  },
+  async apply(){ try{ await this.call('/api/templates/'+this.data.id+'/apply'); location.href='/dashboard#storefront'; }catch(e){ document.getElementById('tpl-msg').textContent=e.message; } },
+  async buy(){ try{ await this.call('/api/templates/'+this.data.id+'/apply',{purchase:true}); location.href='/dashboard#storefront'; }catch(e){ document.getElementById('tpl-msg').textContent=e.message; } }
+};
+</script>
+</body></html>`;
+}
+
+function templatePreviewBarHtml(t) {
+  return `<div class="ts-preview-bar">
+    <div><span style="color:var(--brass)">LIVE PREVIEW</span> · ${esc(t.name.toUpperCase())} · Real demo products, cart &amp; checkout work</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a href="/templates/${esc(t.id)}?intent=start" class="brace">Use This Theme →</a>
+      <a href="/templates" style="color:var(--canvas);text-decoration:none">← Theme Store</a>
+    </div>
+  </div>`;
+}
+
+module.exports = { esc, jsonForScript, baseHead, brandArtSvg, storefrontHtml, invoicePageHtml, shippingLabelHtml, miniPreview, templatesGalleryHtml, templateDetailHtml, templatePreviewBarHtml };

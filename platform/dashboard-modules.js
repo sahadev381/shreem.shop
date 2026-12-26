@@ -547,6 +547,8 @@ TABS.storefront = {
   async render(view) {
     const s = (await App.api('/api/shop/current')).shop;
     const prods = (await App.api('/api/products')).products;
+    const tplData = await App.api('/api/templates').catch(() => ({ templates: [] }));
+    const activeTpl = tplData.templates.find(t => t.id === (s.theme_id || s.template_id)) || tplData.templates[0];
     App.productsCache = prods;
     const sections = s.sections || {};
     const secList = [['hero', 'Hero Banner'], ['trustBadges', 'Trust Badges Row'], ['about', 'About Store Section'], ['testimonials', 'Customer Reviews Section']];
@@ -555,11 +557,15 @@ TABS.storefront = {
         <div><h1>Storefront, Themes & One-Tap Links</h1><p class="small muted" style="margin:4px 0 0">Customize brand colors, sections & generate direct cart checkout links — <a href="/s/${esc(s.slug)}" target="_blank">Open Live Store ↗</a></p></div>
         <a class="btn btn-primary" href="/s/${esc(s.slug)}" target="_blank">Preview Storefront ↗</a>
       </div>
+      <div class="notice" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+        <div><div class="eyebrow">ACTIVE THEME</div><b style="font-family:var(--font-display);font-size:18px">${esc(activeTpl ? activeTpl.name : 'Lotus Editorial')}</b><div class="small muted">${esc(activeTpl ? activeTpl.tagline : '')} · ${tplData.templates.length} designs available in the Theme Store</div></div>
+        <a class="btn btn-sm btn-primary" href="/templates">Browse Theme Store →</a>
+      </div>
       <div class="grid-2" style="align-items:start">
         <div class="card form-stack">
           <h3 style="margin:0;font-size:15px">Visual Theme & Branding</h3>
           <div><label class="label">Preset Themes</label><div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${[['Terra & Ink', '#C94F7C', '#1D1C19', 'terra'], ['Himalayan Pine', '#3B6B52', '#1D1C19', 'pine'], ['Brass Ledger', '#9A7228', '#1D1C19', 'brass'], ['Oxblood Press', '#8E2E2E', '#1D1C19', 'oxblood'], ['Slate Scholar', '#4A4740', '#1D1C19', 'slate']].map(([n, c1, c2, tid]) => `<button class="btn btn-sm btn-outline" onclick="document.getElementById('th-c1').value='${c1}';document.getElementById('th-c2').value='${c2}';document.getElementById('th-id').value='${tid}';document.getElementById('th-prev').style.background='${c1}'">${n}</button>`).join('')}
+            ${[['Lotus Editorial', '#C94F7C', '#1D1C19', 'lotus'], ['Marigold Bazaar', '#C28A2E', '#7A2E2E', 'marigold'], ['Verdant Market', '#3B6B52', '#1D1C19', 'verdant'], ['Paper & Ink', '#1D1C19', '#5A5E4E', 'paper']].map(([n, c1, c2, tid]) => `<button class="btn btn-sm btn-outline" onclick="document.getElementById('th-c1').value='${c1}';document.getElementById('th-c2').value='${c2}';document.getElementById('th-id').value='${tid}';document.getElementById('th-prev').style.background='${c1}'">${n}</button>`).join('')}
           </div></div>
           <div id="th-prev" style="height:64px;border:1px solid var(--rule);border-radius:4px;background:${esc(s.primary_color)}"></div>
           <div class="form-row-2"><div><label class="label">Primary Brand Color</label><input type="color" id="th-c1" class="input" style="height:42px;padding:4px" value="${esc(s.primary_color)}"></div><div><label class="label">Secondary Color</label><input type="color" id="th-c2" class="input" style="height:42px;padding:4px" value="${esc(s.secondary_color)}"></div></div>

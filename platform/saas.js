@@ -1,6 +1,6 @@
 const SAAS_TITLES = {
   overview: 'SaaS Platform Overview', tenants: 'Tenants / Shops Management', users: 'Platform Users & Superadmins',
-  billing: 'Subscriptions, Invoices & Coupons', plans: 'Plans Pricing & Feature Matrix', domains: 'Custom Domains Across Platform',
+  billing: 'Subscriptions, Invoices & Coupons', plans: 'Plans Pricing & Feature Matrix', themes: 'Theme Store & Pricing', domains: 'Custom Domains Across Platform',
   announcements: 'Platform Announcements & Broadcasts', support: 'Merchant Support Tickets', settings: 'Global Platform Settings',
   audit: 'Superadmin Audit Trail', health: 'System Health & Diagnostics'
 };
@@ -720,6 +720,41 @@ const S = {
       <div class="table-wrap"><table class="table"><thead><tr><th>Time / B.S.</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>
         ${d.logs.map(l => `<tr><td class="small">${S.fmtDT(l.created_at)}<div class="muted">${S.esc(l.bs_label)}</div></td><td class="small">${S.esc(l.actor_email)}</td><td><span class="badge badge-blue">${S.esc(l.action)}</span></td><td class="small">${S.esc(l.target_type)} #${S.esc(l.target_id)}</td><td><code style="font-size:11.5px;color:var(--ink-2);word-break:break-all">${S.esc(JSON.stringify(l.details).slice(0, 160))}</code></td></tr>`).join('') || '<tr><td colspan="5" class="muted small" style="text-align:center;padding:24px">No audit logs match.</td></tr>'}
       </tbody></table></div>`;
+  },
+
+  // ────────────────────────── 10b. THEME STORE ──────────────────────────
+  async tab_themes(view) {
+    const d = await this.api('/api/saas/templates');
+    view.innerHTML = `
+      <div class="dash-head"><div><h1>Theme Store & Pricing</h1><div class="muted small">Control which storefront designs are live, free or premium, and set annual license prices</div></div>
+        <a href="/templates" target="_blank" class="btn btn-sm btn-outline">Open Public Theme Store ↗</a></div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Theme</th><th>Category</th><th>Tier / Badge</th><th>Price (Rs/yr)</th><th>Compare at</th><th>Enabled</th><th>Action</th></tr></thead><tbody>
+        ${d.templates.map(t => `<tr>
+          <td><div style="display:flex;align-items:center;gap:10px"><span style="width:18px;height:18px;background:${t.swatch.accent};border:1px solid var(--rule);display:inline-block"></span><div><b>${S.esc(t.name)}</b><div class="muted small">${S.esc(t.id)} · ${S.esc(t.hero)}</div></div></div></td>
+          <td>${S.esc(t.category)}</td>
+          <td><select id="tpl-tier-${S.esc(t.id)}" class="select" style="width:100px"><option value="free" ${t.tier === 'free' ? 'selected' : ''}>Free</option><option value="premium" ${t.tier === 'premium' ? 'selected' : ''}>Premium</option></select></td>
+          <td><input id="tpl-price-${S.esc(t.id)}" type="number" min="0" class="input" style="width:100px" value="${Number(t.price || 0)}"></td>
+          <td><input id="tpl-cmp-${S.esc(t.id)}" type="number" min="0" class="input" style="width:100px" value="${Number(t.compareAt || 0)}"></td>
+          <td><label class="pill-switch"><input type="checkbox" id="tpl-en-${S.esc(t.id)}" ${t.enabled !== false ? 'checked' : ''}> ${t.enabled !== false ? 'Live' : 'Hidden'}</label></td>
+          <td><button class="btn btn-sm btn-primary" onclick="S.saveTemplate('${S.esc(t.id)}')">Save</button> <a class="btn btn-sm btn-outline" href="/templates/${S.esc(t.id)}/preview" target="_blank">Preview ↗</a></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+  },
+
+  async saveTemplate(id) {
+    try {
+      await this.api('/api/saas/templates/' + encodeURIComponent(id), {
+        method: 'PUT',
+        body: {
+          tier: document.getElementById('tpl-tier-' + id).value,
+          price: Number(document.getElementById('tpl-price-' + id).value || 0),
+          compareAt: Number(document.getElementById('tpl-cmp-' + id).value || 0),
+          enabled: document.getElementById('tpl-en-' + id).checked
+        }
+      });
+      this.toast('Theme settings updated');
+      await this.refreshCurrent();
+    } catch (e) { this.toast(e.message); }
   },
 
   // ────────────────────────── 11. HEALTH ──────────────────────────

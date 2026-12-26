@@ -791,8 +791,9 @@ TABS.themeStudio = {
       <div class="grid-2" style="align-items:start">
         <div class="card form-stack">
           <h3 style="margin:0;font-size:15px">Upload a Theme File</h3>
-          <p class="small muted" style="margin:0">Supported: <code>shreem-theme.json</code> (palette, layout, CSS, HTML) or a standalone <code>.html</code> file with an optional <code>&lt;!-- SHREEM-THEME: {...} --&gt;</code> metadata comment.</p>
-          <input type="file" id="ts-file" accept=".json,.html,.htm" class="input" onchange="App.tsUpload(this)">
+          <p class="small muted" style="margin:0">Supported: <code>.zip</code> theme bundle (<code>shreem-theme.json</code> + <code>style.css</code> + <code>custom.html</code>), <code>shreem-theme.json</code>, or a standalone <code>.html</code> file with an optional <code>&lt;!-- SHREEM-THEME: {...} --&gt;</code> metadata comment.</p>
+          <input type="file" id="ts-file" accept=".zip,.json,.html,.htm" class="input" onchange="App.tsUpload(this)">
+          <div class="small muted">Need a starting point? <a href="/examples/shreem-theme-dummy.zip" download>Download dummy theme .zip</a> and edit it to make your own.</div>
           <div id="ts-upload-msg" class="small muted"></div>
           <hr style="border:0;border-top:1px solid var(--rule);margin:6px 0">
           <h3 style="margin:0;font-size:15px">Build From Scratch</h3>

@@ -235,11 +235,12 @@ async function run() {
   ok('Batch convert live holds into real orders', conv.status === 200 && conv.data.converted > 0);
 
   // 11. Shopkeeper AI Copilot (Roman Nepali commands)
+  const yakBefore = get('SELECT stock FROM products WHERE id = ?', yakId).stock;
   const ai1 = await reqJson('POST', '/api/ai/copilot', { message: 'Yak Wool Blanket stock 20 thap' });
   const writeActions = ai1.data.actions.filter(a => a.kind === 'write');
   const execRes = await reqJson('POST', '/api/ai/copilot/execute', { actions: writeActions });
   const yakStock = get('SELECT stock FROM products WHERE id = ?', yakId).stock;
-  ok('Roman-Nepali AI copilot "stock 20 thap" preview & execute works', writeActions.length === 1 && execRes.status === 200 && yakStock === 32, `yakStock=${yakStock}, ai=${JSON.stringify(ai1.data)}`);
+  ok('Roman-Nepali AI copilot "stock 20 thap" preview & execute works', writeActions.length === 1 && execRes.status === 200 && yakStock === yakBefore + 20, `yakBefore=${yakBefore}, yakStock=${yakStock}, ai=${JSON.stringify(ai1.data)}`);
 
   const ai2 = await reqJson('POST', '/api/ai/copilot', { message: 'Yak Wool Blanket ko price 3999 rakh' });
   await reqJson('POST', '/api/ai/copilot/execute', { actions: ai2.data.actions.filter(a => a.kind === 'write') });
@@ -488,6 +489,19 @@ async function run() {
 
   const saCustom = await reqJson('GET', '/api/saas/custom-themes', undefined, saCookie);
   ok('SaaS HQ lists all merchant-built custom themes', saCustom.status === 200 && saCustom.data.themes.length >= 2);
+
+  const zipPath = path.join(__dirname, '..', 'examples', 'shreem-theme-dummy.zip');
+  const zipB64 = fs.readFileSync(zipPath).toString('base64');
+  const ctZip = await reqJson('POST', '/api/themes/custom', { filename: 'shreem-theme-dummy.zip', contentBase64: zipB64 }, cookie);
+  ok('Uploading dummy .zip bundle parses manifest + style.css + custom.html',
+    ctZip.status === 201 && ctZip.data.theme.name === 'Dummy Lotus Studio' &&
+    ctZip.data.theme.customCss.includes('--brand') && ctZip.data.theme.customHtml.includes('custom.html'));
+  const zipPreview = await req('GET', '/templates/custom/' + ctZip.data.theme.slug);
+  const zipHtml = await zipPreview.text();
+  ok('Uploaded ZIP theme renders custom banner & CSS on live preview',
+    zipPreview.status === 200 && zipHtml.includes('Yo banner custom.html bata aayo') && zipHtml.includes('data-tpl="custom"'));
+  const zipAsset = await req('GET', '/examples/shreem-theme-dummy.zip');
+  ok('Starter .zip is downloadable from Custom Theme Studio', zipAsset.status === 200);
 
   console.log(`\n═══════════════════════════════════════════════════════`);
   console.log(`  E2E RESULT:  ${passed} passed  |  ${failed} failed`);

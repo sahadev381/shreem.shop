@@ -9,10 +9,25 @@ const {
   getCustomById, shopCustomCatalog
 } = require('../custom-themes');
 const { esc, storefrontHtml, templatePreviewBarHtml } = require('../views');
+const { readZip } = require('../lib/zip-read');
 
 function parseUploadedTheme(filename, decoded) {
   const text = decoded.toString('utf8');
   const ext = String(filename || '').toLowerCase().split('.').pop();
+  if (ext === 'zip') {
+    const files = readZip(decoded);
+    const manifest = Object.keys(files).find(n => /^(shreem-theme|theme|manifest)\.json$/i.test(n));
+    const meta = manifest ? JSON.parse(files[manifest]) : {};
+    const payload = meta.theme || meta;
+    const cssFiles = Object.keys(files).filter(n => n.toLowerCase().endsWith('.css')).sort();
+    const htmlFiles = Object.keys(files).filter(n => /(^|\/)(custom|banner|header)\.html$/i.test(n)).sort();
+    return normalizeTheme({
+      ...payload,
+      name: payload.name || String(filename || 'custom-theme').replace(/\.zip$/i, '').replace(/[-_]+/g, ' '),
+      customCss: [payload.customCss, ...cssFiles.map(n => files[n])].filter(Boolean).join('\n'),
+      customHtml: [payload.customHtml, ...htmlFiles.map(n => files[n])].filter(Boolean).join('\n')
+    });
+  }
   if (ext === 'html' || ext === 'htm' || text.trim().startsWith('<!doctype html') || text.trim().startsWith('<html')) {
     let meta = {};
     const m = text.match(/<!--\s*SHREEM-THEME\s*:\s*([\s\S]*?)\s*-->/i);

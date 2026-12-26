@@ -114,6 +114,7 @@ registerSaasRoutes(app);
 
 // Static files
 app.use('/uploads', express.static(path.join(DATA_DIR, 'uploads'), { maxAge: '1h' }));
+app.use('/examples', express.static(path.join(__dirname, 'examples')));
 app.use(express.static(path.join(__dirname, 'platform')));
 app.use(express.static(path.join(__dirname, 'dist'), { index: 'index.html', extensions: ['html'] }));
 

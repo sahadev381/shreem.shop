@@ -442,6 +442,53 @@ async function run() {
     hiddenTpl.status === 404 && !(await reqJson('GET', '/api/templates', undefined, '')).data.templates.some(t => t.id === 'paper'));
   await reqJson('PUT', '/api/saas/templates/paper', { enabled: true }, saCookie);
 
+  // ── Custom Theme Studio (build / upload / sanitize / apply / publish / moderate) ──
+  const ctCreate = await reqJson('POST', '/api/themes/custom', {
+    name: 'Studio Test Theme', tagline: 'Made by merchant',
+    colors: { primary: '#2E6F8E', secondary: '#1D1C19' },
+    hero: 'lookbook', grid: 'roomy', font: 'Fraunces',
+    customCss: '.sf-header{letter-spacing:.08em} </style><script>alert(1)</script> @import url(evil.css);',
+    customHtml: '<div class="notice">Custom promo</div><script>alert(2)</script>'
+  }, cookie);
+  const ctId = ctCreate.data.theme && ctCreate.data.theme.customThemeId;
+  ok('Custom Theme Studio creates a theme from builder payload', ctCreate.status === 201 && ctId > 0 && ctCreate.data.theme.hero === 'lookbook');
+  ok('Custom theme CSS/HTML is sanitized against script & @import injection',
+    !ctCreate.data.theme.customCss.includes('<script') && !ctCreate.data.theme.customCss.includes('@import') &&
+    !ctCreate.data.theme.customHtml.includes('<script'));
+
+  const ctPreview = await req('GET', '/templates/custom/' + ctCreate.data.theme.slug);
+  const ctPreviewHtml = await ctPreview.text();
+  ok('Custom theme live preview renders with injected CSS/HTML and layout',
+    ctPreview.status === 200 && ctPreviewHtml.includes('data-tpl="custom"') &&
+    ctPreviewHtml.includes('Custom promo') && ctPreviewHtml.includes('letter-spacing:.08em') && !ctPreviewHtml.includes('alert(2)'));
+
+  const ctApply = await reqJson('POST', `/api/themes/custom/${ctId}/apply`, {}, cookie);
+  const liveShop = await req('GET', '/s/himalayan');
+  const liveHtml = await liveShop.text();
+  ok('Applying custom theme updates live storefront',
+    ctApply.status === 200 && get('SELECT theme_id FROM shops WHERE id = 1').theme_id === 'custom:' + ctId &&
+    liveHtml.includes('data-tpl="custom"') && liveHtml.includes('Custom promo'));
+
+  const ctPublish = await reqJson('POST', `/api/themes/custom/${ctId}/publish`, { status: 'public' }, cookie);
+  const withCommunity = await reqJson('GET', '/api/templates', undefined, '');
+  ok('Publishing custom theme lists it in the public Theme Store catalog',
+    ctPublish.status === 200 && withCommunity.data.templates.some(t => t.id === 'custom:' + ctId));
+
+  const ctMod = await reqJson('PUT', `/api/saas/custom-themes/${ctId}/status`, { moderation: 'hidden' }, saCookie);
+  const afterMod = await reqJson('GET', '/api/templates', undefined, '');
+  ok('SaaS HQ can hide a community theme from the public catalog',
+    ctMod.status === 200 && !afterMod.data.templates.some(t => t.id === 'custom:' + ctId));
+
+  const pkg = JSON.stringify({ name: 'Uploaded Package Theme', hero: 'dark', grid: 'dense', colors: { primary: '#E0483E' } });
+  const ctUpload = await reqJson('POST', '/api/themes/custom', {
+    filename: 'my-theme.json', contentBase64: Buffer.from(pkg).toString('base64')
+  }, cookie);
+  ok('Uploading a .json theme package creates a valid custom theme',
+    ctUpload.status === 201 && ctUpload.data.theme.name === 'Uploaded Package Theme' && ctUpload.data.theme.hero === 'dark');
+
+  const saCustom = await reqJson('GET', '/api/saas/custom-themes', undefined, saCookie);
+  ok('SaaS HQ lists all merchant-built custom themes', saCustom.status === 200 && saCustom.data.themes.length >= 2);
+
   console.log(`\n═══════════════════════════════════════════════════════`);
   console.log(`  E2E RESULT:  ${passed} passed  |  ${failed} failed`);
   if (failures.length) console.log('  Failures:\n   - ' + failures.join('\n   - '));

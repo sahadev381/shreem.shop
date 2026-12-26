@@ -164,7 +164,9 @@ function templateOverrides() {
 
 function getTemplates() {
   const overrides = templateOverrides();
-  return TEMPLATES.map(t => ({ ...t, ...(overrides[t.id] || {}), id: t.id, swatch: t.swatch, features: t.features }));
+  const builtin = TEMPLATES.map(t => ({ ...t, ...(overrides[t.id] || {}), id: t.id, swatch: t.swatch, features: t.features }));
+  const { publicCustomCatalog } = require('./custom-themes');
+  return [...builtin, ...publicCustomCatalog()];
 }
 
 function getTemplate(id) {
@@ -174,6 +176,7 @@ function getTemplate(id) {
 function isEntitled(shop, tpl) {
   if (!tpl || tpl.enabled === false) return false;
   if (tpl.tier !== 'premium' || Number(tpl.price || 0) <= 0) return true;
+  if (tpl.custom && tpl.ownerShopId === shop.id) return true;
   if (['growth', 'enterprise'].includes(shop.plan)) return true;
   if (shop.is_superadmin) return true;
   const lic = get('SELECT id FROM shop_templates WHERE shop_id = ? AND template_id = ?', shop.id, tpl.id);
@@ -198,6 +201,8 @@ function applyTemplateToShop(shopId, tpl) {
   const { update } = require('./db');
   update('shops', 'id = ?', [shopId], {
     theme_id: tpl.id,
+    custom_theme_id: tpl.custom ? tpl.customThemeId : null,
+    theme_css: tpl.custom ? (tpl.customCss || '') : '',
     primary_color: tpl.colors.primary,
     secondary_color: tpl.colors.secondary,
     font_family: tpl.font,

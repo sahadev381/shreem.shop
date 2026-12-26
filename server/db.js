@@ -521,6 +521,8 @@ function initSchema() {
   ensureColumn('shops', 'subscription_discount_pct', 'REAL NOT NULL DEFAULT 0');
   ensureColumn('shops', 'internal_note', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('shops', 'template_id', "TEXT NOT NULL DEFAULT 'lotus'");
+  ensureColumn('shops', 'custom_theme_id', 'INTEGER');
+  ensureColumn('shops', 'theme_css', "TEXT NOT NULL DEFAULT ''");
 
   sqlite.exec(`
   CREATE TABLE IF NOT EXISTS shop_templates (
@@ -532,6 +534,31 @@ function initSchema() {
  invoice_number TEXT NOT NULL DEFAULT '',
  created_at TEXT NOT NULL,
  UNIQUE(shop_id, template_id)
+ );
+ CREATE TABLE IF NOT EXISTS custom_themes (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ owner_shop_id INTEGER NOT NULL,
+ created_by INTEGER NOT NULL,
+ name TEXT NOT NULL,
+ slug TEXT UNIQUE NOT NULL,
+ category TEXT NOT NULL DEFAULT 'Custom',
+ tier TEXT NOT NULL DEFAULT 'free',
+ price REAL NOT NULL DEFAULT 0,
+ tagline TEXT NOT NULL DEFAULT '',
+ description TEXT NOT NULL DEFAULT '',
+ best_for TEXT NOT NULL DEFAULT '',
+ colors_json TEXT NOT NULL DEFAULT '{}',
+ font TEXT NOT NULL DEFAULT 'DM Sans',
+ hero TEXT NOT NULL DEFAULT 'editorial',
+ grid TEXT NOT NULL DEFAULT 'standard',
+ sections_json TEXT NOT NULL DEFAULT '{}',
+ features_json TEXT NOT NULL DEFAULT '[]',
+ custom_css TEXT NOT NULL DEFAULT '',
+ custom_html TEXT NOT NULL DEFAULT '',
+ status TEXT NOT NULL DEFAULT 'private',
+ moderation TEXT NOT NULL DEFAULT 'pending',
+ created_at TEXT NOT NULL,
+ updated_at TEXT NOT NULL
  );
  `);
 }

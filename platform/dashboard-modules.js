@@ -777,5 +777,115 @@ App.uploadManualQr = async function (input) {
   App.toast('QR image uploaded — click Save to apply');
 };
 
+// ==================== CUSTOM THEME STUDIO ====================
+TABS.themeStudio = {
+  title: 'Custom Theme Studio',
+  async render(view) {
+    const d = await App.api('/api/themes/custom');
+    const o = d.options;
+    view.innerHTML = `
+      <div class="dash-head">
+        <div><h1>Custom Theme Studio</h1><p class="small muted" style="margin:4px 0 0">Develop your own storefront theme — upload a <b>.json</b> or <b>.html</b> package, or build one here with custom CSS &amp; HTML. Preview live, then apply in one click.</p></div>
+        <button class="btn btn-sm btn-outline" onclick="App.tsDownloadStarter()">Download Starter .json</button>
+      </div>
+      <div class="grid-2" style="align-items:start">
+        <div class="card form-stack">
+          <h3 style="margin:0;font-size:15px">Upload a Theme File</h3>
+          <p class="small muted" style="margin:0">Supported: <code>shreem-theme.json</code> (palette, layout, CSS, HTML) or a standalone <code>.html</code> file with an optional <code>&lt;!-- SHREEM-THEME: {...} --&gt;</code> metadata comment.</p>
+          <input type="file" id="ts-file" accept=".json,.html,.htm" class="input" onchange="App.tsUpload(this)">
+          <div id="ts-upload-msg" class="small muted"></div>
+          <hr style="border:0;border-top:1px solid var(--rule);margin:6px 0">
+          <h3 style="margin:0;font-size:15px">Build From Scratch</h3>
+          <div class="form-row-2"><div><label class="label">Theme Name</label><input id="ts-name" class="input" placeholder="My Shop Theme"></div><div><label class="label">Category</label><input id="ts-cat" class="input" value="Custom"></div></div>
+          <div><label class="label">Tagline</label><input id="ts-tag" class="input" placeholder="Short editorial line"></div>
+          <div><label class="label">Description</label><textarea id="ts-desc" class="input" rows="2"></textarea></div>
+          <div class="form-row-2"><div><label class="label">Primary Colour</label><input id="ts-c1" type="color" class="input" style="height:42px;padding:4px" value="#C94F7C"></div><div><label class="label">Secondary Colour</label><input id="ts-c2" type="color" class="input" style="height:42px;padding:4px" value="#1D1C19"></div></div>
+          <div class="form-row-2"><div><label class="label">Hero Layout</label><select id="ts-hero" class="select">${o.heroes.map(h => `<option value="${h}">${h}</option>`).join('')}</select></div><div><label class="label">Product Grid</label><select id="ts-grid" class="select">${o.grids.map(g => `<option value="${g}">${g}</option>`).join('')}</select></div></div>
+          <div><label class="label">Font</label><select id="ts-font" class="select">${o.fonts.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('')}</select></div>
+          <div><label class="label">Custom CSS (scoped to your storefront)</label><textarea id="ts-css" class="input mono" rows="5" placeholder=".sf-header{letter-spacing:.06em} .sf-price{color:var(--brand)}"></textarea></div>
+          <div><label class="label">Custom HTML Banner (above catalogue)</label><textarea id="ts-html" class="input mono" rows="3" placeholder="&lt;div class=&quot;notice&quot;&gt;Your custom promo block&lt;/div&gt;"></textarea></div>
+          <button class="btn btn-primary btn-lg" onclick="App.tsSave()">Save Custom Theme</button>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0;font-size:15px">My Themes (${d.mine.length})</h3><a href="/templates" class="btn btn-sm btn-outline" target="_blank">Theme Store ↗</a></div>
+          ${d.mine.length ? d.mine.map(t => `<div class="card" style="padding:14px;margin-bottom:10px;background:var(--surface-2)">
+            <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+              <div><span class="stamp">${t.status === 'public' ? 'PUBLISHED' : 'PRIVATE'} · ${esc(t.hero)} / ${esc(t.grid)}</span><h4 style="margin:6px 0 2px;font-family:var(--font-display);font-size:17px">${esc(t.name)}</h4><div class="small muted">${esc(t.tagline || t.description || '')}</div></div>
+              <span style="width:20px;height:20px;background:${esc(t.colors.primary)};border:1px solid var(--rule);flex:none"></span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+              <button class="btn btn-sm btn-primary" onclick="App.tsApply(${t.customThemeId})">${d.activeTemplateId === t.id ? 'Active ✓' : 'Apply'}</button>
+              <a class="btn btn-sm btn-outline" href="/templates/custom/${esc(t.slug)}" target="_blank">Preview ↗</a>
+              <button class="btn btn-sm btn-outline" onclick="App.tsPublish(${t.customThemeId},'${t.status === 'public' ? 'private' : 'public'}')">${t.status === 'public' ? 'Unpublish' : 'Publish to Store'}</button>
+              <button class="btn btn-sm btn-outline" onclick="App.tsDelete(${t.customThemeId})">Delete</button>
+            </div>
+          </div>`).join('') : `<div class="notice small">No custom themes yet. Upload a .json/.html package or build one on the left. Once published, it also appears in the public <a href="/templates" target="_blank">Theme Store</a>.</div>`}
+        </div>
+      </div>`;
+  }
+};
+
+App.tsSave = async function () {
+  try {
+    await App.api('/api/themes/custom', { method: 'POST', body: {
+      name: document.getElementById('ts-name').value,
+      category: document.getElementById('ts-cat').value,
+      tagline: document.getElementById('ts-tag').value,
+      description: document.getElementById('ts-desc').value,
+      colors: { primary: document.getElementById('ts-c1').value, secondary: document.getElementById('ts-c2').value },
+      hero: document.getElementById('ts-hero').value,
+      grid: document.getElementById('ts-grid').value,
+      font: document.getElementById('ts-font').value,
+      customCss: document.getElementById('ts-css').value,
+      customHtml: document.getElementById('ts-html').value
+    }});
+    App.toast('Custom theme saved! Preview or apply it on the right.');
+    TABS.themeStudio.render(document.getElementById('view'));
+  } catch (e) { App.toast(e.message); }
+};
+
+App.tsUpload = async function (input) {
+  const f = input.files[0]; if (!f) return;
+  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+  const msg = document.getElementById('ts-upload-msg');
+  msg.textContent = 'Uploading & validating…';
+  try {
+    const d = await App.api('/api/themes/custom', { method: 'POST', body: { filename: f.name, contentBase64: b64 } });
+    msg.textContent = 'Uploaded "' + d.theme.name + '" — preview or apply it on the right.';
+    App.toast('Theme uploaded: ' + d.theme.name);
+    TABS.themeStudio.render(document.getElementById('view'));
+  } catch (e) { msg.textContent = e.message; App.toast(e.message); }
+};
+
+App.tsApply = async function (id) {
+  try { await App.api('/api/themes/custom/' + id + '/apply', { method: 'POST', body: {} }); App.toast('Custom theme applied to your storefront!'); TABS.themeStudio.render(document.getElementById('view')); App.loadShopHeader(); }
+  catch (e) { App.toast(e.message); }
+};
+App.tsPublish = async function (id, status) {
+  try { await App.api('/api/themes/custom/' + id + '/publish', { method: 'POST', body: { status } }); App.toast(status === 'public' ? 'Published to Theme Store' : 'Set back to private'); TABS.themeStudio.render(document.getElementById('view')); }
+  catch (e) { App.toast(e.message); }
+};
+App.tsDelete = async function (id) {
+  if (!confirm('Delete this custom theme?')) return;
+  try { await App.api('/api/themes/custom/' + id, { method: 'DELETE' }); App.toast('Theme deleted'); TABS.themeStudio.render(document.getElementById('view')); }
+  catch (e) { App.toast(e.message); }
+};
+App.tsDownloadStarter = function () {
+  const starter = {
+    name: 'My SHREEM Theme', category: 'Custom', tier: 'free', price: 0,
+    tagline: 'Crafted for my own shop', description: 'A bespoke storefront theme.',
+    bestFor: 'My products', colors: { primary: '#C94F7C', secondary: '#1D1C19', canvas: '#F6F3EC', surface: '#FFFDF8', ink: '#1C1B18', rule: '#DFD9CC' },
+    font: 'Fraunces', hero: 'editorial', grid: 'standard',
+    sections: { hero: true, trustBadges: true, about: true, testimonials: true },
+    features: ['Custom CSS & HTML', 'One-click apply', 'Live preview'],
+    customCss: '/* Your CSS overrides — use var(--brand), var(--canvas), var(--ink) */\n.sf-header{letter-spacing:.02em}',
+    customHtml: '<div class="notice" style="margin:20px 0">Welcome to my shop — custom HTML block.</div>'
+  };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(starter, null, 2)], { type: 'application/json' }));
+  a.download = 'shreem-theme.json'; a.click();
+  URL.revokeObjectURL(a.href);
+};
+
 // Boot!
 App.init();

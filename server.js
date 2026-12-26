@@ -29,6 +29,7 @@ const { registerInnovationRoutes } = require('./server/routes/innovations');
 const { registerStorefrontRoutes, shopForHost } = require('./server/routes/storefront');
 const { registerSaasRoutes } = require('./server/routes/saas');
 const { registerTemplateRoutes } = require('./server/routes/templates');
+const { registerCustomThemeRoutes } = require('./server/routes/custom-themes');
 const { hasFeature } = require('./server/saas-config');
 const { storefrontHtml } = require('./server/views');
 const { get, all } = require('./server/db');
@@ -108,6 +109,7 @@ registerKhataRoutes(app);
 registerInnovationRoutes(app);
 registerStorefrontRoutes(app);
 registerTemplateRoutes(app);
+registerCustomThemeRoutes(app);
 registerSaasRoutes(app);
 
 // Static files

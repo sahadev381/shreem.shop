@@ -725,6 +725,7 @@ const S = {
   // ────────────────────────── 10b. THEME STORE ──────────────────────────
   async tab_themes(view) {
     const d = await this.api('/api/saas/templates');
+    const ct = await this.api('/api/saas/custom-themes').catch(() => ({ themes: [] }));
     view.innerHTML = `
       <div class="dash-head"><div><h1>Theme Store & Pricing</h1><div class="muted small">Control which storefront designs are live, free or premium, and set annual license prices</div></div>
         <a href="/templates" target="_blank" class="btn btn-sm btn-outline">Open Public Theme Store ↗</a></div>
@@ -738,7 +739,26 @@ const S = {
           <td><label class="pill-switch"><input type="checkbox" id="tpl-en-${S.esc(t.id)}" ${t.enabled !== false ? 'checked' : ''}> ${t.enabled !== false ? 'Live' : 'Hidden'}</label></td>
           <td><button class="btn btn-sm btn-primary" onclick="S.saveTemplate('${S.esc(t.id)}')">Save</button> <a class="btn btn-sm btn-outline" href="/templates/${S.esc(t.id)}/preview" target="_blank">Preview ↗</a></td>
         </tr>`).join('')}
+      </tbody></table></div>
+      <div class="dash-head" style="margin-top:28px"><div><h1>Community / Custom Themes (${ct.themes.length})</h1><div class="muted small">Merchant-built themes uploaded through Custom Theme Studio · approve or hide from the public Theme Store</div></div></div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Theme</th><th>Owner Shop</th><th>Status</th><th>Preset</th><th>Moderation</th><th>Action</th></tr></thead><tbody>
+        ${ct.themes.map(t => `<tr>
+          <td><div style="display:flex;align-items:center;gap:9px"><span style="width:16px;height:16px;background:${t.colors.primary};border:1px solid var(--rule)"></span><div><b>${S.esc(t.name)}</b><div class="small muted">${S.esc(t.slug)}</div></div></div></td>
+          <td>Shop #${t.ownerShopId}</td>
+          <td>${this.badge(t.status)}</td>
+          <td class="small">${S.esc(t.hero)} / ${S.esc(t.grid)}</td>
+          <td><span class="badge ${t.moderation === 'hidden' ? 'badge-red' : 'badge-green'}">${t.moderation === 'hidden' ? 'Hidden' : 'Approved'}</span></td>
+          <td><button class="btn btn-sm btn-outline" onclick="S.moderateCustomTheme(${t.customThemeId},'${t.moderation === 'hidden' ? 'approved' : 'hidden'}')">${t.moderation === 'hidden' ? 'Approve' : 'Hide'}</button> <a class="btn btn-sm btn-outline" href="/templates/custom/${S.esc(t.slug)}" target="_blank">Preview ↗</a></td>
+        </tr>`).join('') || '<tr><td colspan="6" class="muted small" style="text-align:center;padding:24px">No merchant-built themes uploaded yet.</td></tr>'}
       </tbody></table></div>`;
+  },
+
+  async moderateCustomTheme(id, moderation) {
+    try {
+      await this.api('/api/saas/custom-themes/' + id + '/status', { method: 'PUT', body: { moderation } });
+      this.toast('Community theme ' + moderation);
+      await this.refreshCurrent();
+    } catch (e) { this.toast(e.message); }
   },
 
   async saveTemplate(id) {
